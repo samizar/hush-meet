@@ -37,7 +37,9 @@ struct ProcessingTests {
         state.retry(meeting.id)
         #expect(state.busy)
         for _ in 0..<100 where state.busy { try await Task.sleep(for: .milliseconds(10)) }
-        #expect(!state.busy); #expect(!state.preventsUpdateRestart)
+        #expect(!state.busy)
+        // The failed state is saved in the background, and an update waits for that save too.
+        #expect(await state.flushWrites()); #expect(!state.preventsUpdateRestart)
         #expect(state.canRecord); #expect(!state.canCancelProcessing)
         #expect(state.meetings.first?.state == .failed)
         #expect(state.meetings.first?.failure?.contains("No speech") == true)
